@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="https://img.shields.io/badge/status-production-brightgreen?style=flat-square" alt="Status">
+  <img src="https://img.shields.io/badge/status-prototype-orange?style=flat-square" alt="Status">
   <img src="https://img.shields.io/badge/python-3.11-blue?style=flat-square&logo=python" alt="Python">
   <img src="https://img.shields.io/badge/react-18-61DAFB?style=flat-square&logo=react" alt="React">
   <img src="https://img.shields.io/badge/flask-3.1-000000?style=flat-square&logo=flask" alt="Flask">
@@ -801,6 +801,7 @@ GLOF/
 │   ├── celery_app.py               # Celery configuration (Upstash Redis TLS)
 │   ├── tasks.py                    # Async email delivery tasks
 │   ├── pytest.ini                  # Test configuration
+│   ├── .flake8                     # Lint config (per-file ignores for path setup + HTML emails)
 │   │
 │   ├── 📂 core/                    # Business logic layer
 │   │   ├── risk_engine.py          # Hybrid risk scorer (formula + XGBoost + IsolationForest)
@@ -820,8 +821,9 @@ GLOF/
 │   │
 │   └── 📂 tests/                   # Pytest test suite
 │       ├── conftest.py             # Test fixtures (mock DB, client, auth)
-│       ├── test_risk_engine.py     # 16 unit tests for risk engine
+│       ├── test_risk_engine.py     # 24 unit tests for risk engine
 │       ├── test_routes.py          # Integration tests for API routes
+│       ├── test_routes_extended.py # Lakes, events, alerts admin, push, password reset, profile
 │       └── test_schemas.py         # Input validation tests
 │
 ├── 📂 frontend/                    # React 18 SPA
@@ -1045,15 +1047,20 @@ pytest --cov=core --cov=routes --cov-report=term-missing
 
 | Test File | Tests | Coverage Area |
 |-----------|-------|---------------|
-| `test_risk_engine.py` | 16 | Normalization, formula scoring, level mapping, risk calculation, peak discharge, anomaly detection |
-| `test_routes.py` | — | API endpoint integration tests (auth, lakes, events, alerts) |
-| `test_schemas.py` | — | Marshmallow input validation edge cases |
+| `test_risk_engine.py` | 24 | Normalization, formula scoring, level mapping, risk calculation, peak discharge, anomaly detection |
+| `test_routes.py` | 14 | Core API integration tests (auth, lakes, alerts, preferences) |
+| `test_routes_extended.py` | 35 | Lakes and telemetry paging, events, resolving alerts, email and push broadcasts, password reset, profile updates, admin self-registration block, indexes, security headers |
+| `test_schemas.py` | 11 | Marshmallow input validation edge cases |
+
+87 tests pass with about 82% coverage of `core/` and `routes/`.
 
 **Test Infrastructure:**
 - **mongomock** for in-memory MongoDB during tests
 - **pytest-cov** for coverage tracking
-- **conftest.py** with fixtures for test client, mock DB, and auth tokens
+- **conftest.py** with fixtures for test client, mock DB and auth tokens. The admin user is seeded directly, because self-registration can't create admins.
+- Email and push queues are stubbed for every test, so the suite needs no MongoDB, Redis or Celery
 - Minimum coverage threshold: **70%** (enforced in CI)
+- `backend/.flake8` holds the lint settings CI uses (max line length 120)
 
 ### Frontend Build Verification
 
@@ -1153,6 +1160,7 @@ Trigger: push to main/develop, PR to main
 - **bcrypt** password hashing with salt
 - **Rate limiting** — 200 req/min default, 500/min for telemetry endpoint
 - **HMAC-SHA256** sensor authentication (optional, backward-compatible)
+- **No admin self-registration** — the public register endpoint only creates `user` accounts; admins come from `ADMIN_EMAIL` / `ADMIN_PASSWORD` at startup
 
 ### HTTP Security Headers
 Applied via middleware to every response:
@@ -1173,6 +1181,7 @@ Permissions-Policy: geolocation=(), microphone=()
 ### Error Handling
 - Global error handlers for 400, 401, 403, 404, 422, 429, 500
 - Structured JSON error responses (never leak stack traces in production)
+- Health checks and the chatbot return generic messages, not raw exception text; details go to the server log (fixes the CodeQL "information exposure through an exception" alerts)
 
 ### Audit Logging
 - Administrative actions logged to `audit_logs` collection
@@ -1337,6 +1346,10 @@ This project is licensed under the **MIT License** — see the [LICENSE](LICENSE
 - **Devansh Geria** — *Full-Stack Developer & Project Lead*
   - GitHub: [@Devansh1623](https://github.com/Devansh1623)
   - Email: devanshgeria18@gmail.com
+
+- **Shagun Soni** — *Full-Stack Developer*
+  - GitHub: [@shshshagun](https://github.com/shshshagun)
+  - Email: shagunsoni197@gmail.com
 
 ---
 
