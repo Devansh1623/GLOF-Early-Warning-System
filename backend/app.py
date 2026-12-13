@@ -47,7 +47,7 @@ from models.seed import seed_database
 from core.risk_engine import calculate_risk, should_alert
 from core.schemas import TelemetrySchema, validate_json
 from core.logger import telemetry_log, alert_log, audit_log, get_logger
-from core.middleware import register_security_headers, register_error_handlers
+from core.middleware import register_security_headers, register_error_handlers, register_demo_guard
 from core.db_indexes import ensure_indexes
 try:
     from tasks import enqueue_email_jobs, enqueue_alert_emails, enqueue_alert_push_notifications, enqueue_alert_sms
@@ -245,6 +245,7 @@ threading.Thread(target=_run_startup_tasks, daemon=True).start()
 
 register_security_headers(app)
 register_error_handlers(app)
+register_demo_guard(app)
 
 # Register blueprints
 app.register_blueprint(init_auth(db), url_prefix="/api/auth")

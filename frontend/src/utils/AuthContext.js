@@ -33,7 +33,7 @@ export function AuthProvider({ children }) {
         if (payload.exp && payload.exp * 1000 < Date.now()) {
           logout();
         } else {
-          setUser({ email: payload.sub, role: payload.role, name: payload.name });
+          setUser({ email: payload.sub, role: payload.role, name: payload.name, demo: !!payload.demo });
         }
       } catch {
         // Token is malformed — clear it
@@ -87,6 +87,17 @@ export function AuthProvider({ children }) {
     return data;
   };
 
+  /** Start a read-only demo session; it lasts only as long as the tab. */
+  const loginDemo = async () => {
+    const res = await fetchWithFailover('/api/auth/demo', { method: 'POST' });
+    const data = await res.json();
+    if (!res.ok) throw new Error(_extractError(data, 'Could not start the demo'));
+    _storeToken(data.token, false);
+    setToken(data.token);
+    setUser(data.user);
+    return data;
+  };
+
   /**
    * Register then immediately log in — a single extra round-trip
    * (register returns no token, so we must login after).
@@ -126,7 +137,7 @@ export function AuthProvider({ children }) {
   };
 
   return (
-    <AuthContext.Provider value={{ user, token, loading, login, register, logout, forgotPassword, resetPassword }}>
+    <AuthContext.Provider value={{ user, token, loading, login, loginDemo, register, logout, forgotPassword, resetPassword }}>
       {children}
     </AuthContext.Provider>
   );

@@ -151,6 +151,30 @@ def login():
     }), 200
 
 
+@auth_bp.route("/demo", methods=["POST"])
+def demo_login():
+    """
+    Issue a short-lived read-only token for exploring the app.
+    ---
+    tags:
+      - Auth
+    responses:
+      200:
+        description: Demo JWT + user info
+    """
+    # The identity is deliberately not an email, so it can never match a real account.
+    token = create_access_token(
+        identity="demo",
+        expires_delta=timedelta(hours=2),
+        additional_claims={"role": "user", "name": "Demo Visitor", "demo": True},
+    )
+    auth_log.info("Demo session started")
+    return jsonify({
+        "token": token,
+        "user": {"email": "demo", "name": "Demo Visitor", "role": "user", "demo": True},
+    }), 200
+
+
 @auth_bp.route("/forgot-password", methods=["POST"])
 def forgot_password():
     raw = request.get_json() or {}

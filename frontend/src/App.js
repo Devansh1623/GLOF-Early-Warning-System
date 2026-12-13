@@ -6,6 +6,7 @@ import { SSEProvider } from './utils/SSEContext';
 import Sidebar, { MobileBottomNav } from './components/Sidebar';
 import NotificationToast from './components/NotificationToast';
 import ErrorBoundary from './components/ErrorBoundary';
+import DemoBanner from './components/DemoBanner';
 import LandingPage from './pages/LandingPage';
 import ChatBot from './components/ChatBot';
 import AuthPage from './pages/AuthPage';
@@ -32,6 +33,7 @@ function DashboardLayout({ children }) {
       <div className="app-layout">
         <Sidebar />
         <main className="main-content">
+          <DemoBanner />
           <ErrorBoundary>{children}</ErrorBoundary>
         </main>
       </div>

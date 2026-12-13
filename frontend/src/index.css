@@ -1907,3 +1907,48 @@ tr:hover td { background: rgba(196, 247, 249, 0.04); }
   /* Charts: single column */
   .chart-grid { grid-template-columns: 1fr; gap: 12px; }
 }
+
+/* --- Free-tier notice and demo banner --------------------- */
+.notice-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(2, 14, 31, 0.75);
+  backdrop-filter: blur(4px);
+}
+.notice-card {
+  max-width: 420px;
+  padding: 28px;
+  border-radius: var(--radius-xl);
+  background: var(--surface-high);
+  color: var(--on-surface-variant);
+}
+.notice-card h3 {
+  font-family: var(--font-display);
+  color: var(--on-surface);
+  margin-bottom: 10px;
+}
+.notice-card p {
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+  line-height: 1.7;
+  margin-bottom: 20px;
+}
+.demo-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 16px 32px 0;
+  padding: 10px 16px;
+  border-radius: var(--radius-xl);
+  background: var(--surface-high);
+  color: var(--on-surface-variant);
+  font-family: var(--font-body);
+  font-size: 0.8125rem;
+}

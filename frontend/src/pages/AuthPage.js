@@ -1,9 +1,11 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useAuth } from '../utils/AuthContext';
 import { Link, useNavigate } from 'react-router-dom';
+import { fetchWithFailover } from '../utils/api';
+import FreeTierNotice from '../components/FreeTierNotice';
 
 export default function AuthPage() {
-  const { login, register, forgotPassword, resetPassword } = useAuth();
+  const { login, loginDemo, register, forgotPassword, resetPassword } = useAuth();
   
   // step can be 'login', 'register', 'forgot', 'reset'
   const [step, setStep] = useState('login');
@@ -18,7 +20,26 @@ export default function AuthPage() {
   const [success, setSuccess] = useState('');
   const [loading, setLoading] = useState(false);
   const [showPw, setShowPw] = useState(false);
+  const [demoLoading, setDemoLoading] = useState(false);
   const navigate = useNavigate();
+
+  // Wake the sleeping free-tier server while the visitor is still reading the page.
+  useEffect(() => {
+    fetchWithFailover('/api/health').catch(() => {});
+  }, []);
+
+  const handleDemo = async () => {
+    setError('');
+    setSuccess('');
+    setDemoLoading(true);
+    try {
+      await loginDemo();
+      navigate('/dashboard', { replace: true });
+    } catch (err) {
+      setError(err.message || 'Could not start the demo');
+      setDemoLoading(false);
+    }
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -57,6 +78,8 @@ export default function AuthPage() {
 
   return (
     <div className="auth-shell">
+      <FreeTierNotice />
+
       {/* ── Visual panel ── */}
       <div className="auth-visual">
         <div style={{ display: 'flex', alignItems: 'center', gap: 14, marginBottom: 8 }}>
@@ -228,7 +251,7 @@ export default function AuthPage() {
             type="submit"
             className="btn btn-primary"
             style={{ width: '100%', padding: '12px', marginTop: 4 }}
-            disabled={loading}
+            disabled={loading || demoLoading}
             id="auth-submit-btn"
           >
             {loading ? (
@@ -245,6 +268,24 @@ export default function AuthPage() {
             )}
           </button>
         </form>
+
+        {(step === 'login' || step === 'register') && (
+          <>
+            <button
+              type="button"
+              className="btn btn-outline"
+              style={{ width: '100%', padding: '12px', marginTop: 10, justifyContent: 'center' }}
+              onClick={handleDemo}
+              disabled={loading || demoLoading}
+              id="auth-demo-btn"
+            >
+              {demoLoading ? 'Starting demo…' : 'Try demo'}
+            </button>
+            <div style={{ marginTop: 6, textAlign: 'center', fontSize: '0.75rem', color: 'var(--outline)' }}>
+              No account needed. Read-only, nothing you do is saved.
+            </div>
+          </>
+        )}
 
         <div className="auth-toggle">
           {step === 'login' && (

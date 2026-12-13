@@ -1,7 +1,8 @@
 """
 Security headers middleware + global error handlers for Flask app.
 """
-from flask import jsonify
+from flask import jsonify, request
+from flask_jwt_extended import get_jwt, verify_jwt_in_request
 
 
 SECURITY_HEADERS = {
@@ -19,6 +20,26 @@ def register_security_headers(app):
         for key, value in SECURITY_HEADERS.items():
             response.headers[key] = value
         return response
+
+
+# POST endpoints that only read data, so the demo account may call them.
+DEMO_ALLOWED_PATHS = {"/api/chat"}
+
+
+def register_demo_guard(app):
+    """Reject every write made with a demo token, whatever the route."""
+    @app.before_request
+    def block_demo_writes():
+        if request.method in ("GET", "HEAD", "OPTIONS") or request.path in DEMO_ALLOWED_PATHS:
+            return None
+        try:
+            verify_jwt_in_request(optional=True)
+            is_demo = bool(get_jwt().get("demo"))
+        except Exception:
+            return None  # bad or expired token: let the route reject it
+        if is_demo:
+            return jsonify({"error": "Demo mode is read-only. Create an account to make changes."}), 403
+        return None
 
 
 def register_error_handlers(app):

@@ -197,12 +197,14 @@ export default function Sidebar() {
               label="Warnings"
               desc="Score 60–80"
               enabled={prefs.warnings_enabled}
+              disabled={user?.demo}
               onChange={val => updatePref('warnings_enabled', val)}
             />
             <ToggleRow
               label="Emergencies"
               desc="Score 80+"
               enabled={prefs.emergencies_enabled}
+              disabled={user?.demo}
               onChange={val => updatePref('emergencies_enabled', val)}
               critical
             />
@@ -210,6 +212,7 @@ export default function Sidebar() {
               label="Email Alerts"
               desc="Score 90+"
               enabled={prefs.email_enabled}
+              disabled={user?.demo}
               onChange={val => updatePref('email_enabled', val)}
               critical
             />
@@ -248,7 +251,7 @@ export default function Sidebar() {
 }
 
 /* ── Toggle Row ─────────────────────────────────────────── */
-function ToggleRow({ label, desc, enabled, onChange, critical }) {
+function ToggleRow({ label, desc, enabled, onChange, critical, disabled }) {
   return (
     <div style={{
       display: 'flex', alignItems: 'center', justifyContent: 'space-between',
@@ -261,8 +264,11 @@ function ToggleRow({ label, desc, enabled, onChange, critical }) {
       </div>
       <button
         onClick={() => onChange(!enabled)}
+        disabled={disabled}
+        title={disabled ? 'Not available in demo mode' : undefined}
         style={{
-          width: 36, height: 20, borderRadius: 10, border: 'none', cursor: 'pointer',
+          width: 36, height: 20, borderRadius: 10, border: 'none',
+          cursor: disabled ? 'not-allowed' : 'pointer', opacity: disabled ? 0.5 : 1,
           background: enabled
             ? (critical ? 'rgba(255, 180, 171, 0.4)' : 'rgba(196, 247, 249, 0.3)')
             : 'var(--surface-highest)',

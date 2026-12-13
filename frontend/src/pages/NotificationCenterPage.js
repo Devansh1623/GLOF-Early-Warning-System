@@ -77,7 +77,7 @@ export default function NotificationCenterPage() {
           {offlineMode && (
             <div className="badge badge-moderate" style={{ fontSize: 12 }}>{t.offlineCache}</div>
           )}
-          {isSupported && (
+          {isSupported && !user?.demo && (
             <div style={{ display: 'flex', gap: 8 }}>
               {isSubscribed && (
                 <button 
@@ -134,13 +134,14 @@ export default function NotificationCenterPage() {
             className="input"
             value={phone}
             onChange={e => setPhone(e.target.value)}
+            disabled={user?.demo}
             placeholder="+91XXXXXXXXXX"
             style={{ width: 180, fontFamily: 'var(--font-mono)', fontSize: '0.8125rem' }}
           />
           <button
             type="submit"
             className="btn btn-primary"
-            disabled={phoneSaving}
+            disabled={user?.demo || phoneSaving}
             style={{ whiteSpace: 'nowrap', padding: '10px 18px', fontSize: '0.8125rem' }}
           >
             {phoneSaving ? 'Saving…' : 'Save Phone'}
@@ -194,12 +195,12 @@ export default function NotificationCenterPage() {
                 <div style={{ marginTop: 5, fontFamily: 'var(--font-body)', fontSize: '0.8125rem', color: 'var(--on-surface-variant)', lineHeight: 1.6 }}>{alert.message}</div>
                 <div style={{ marginTop: 10, display: 'flex', gap: 8 }}>
                   {alert._id && alert.status === 'OPEN' && (
-                    <button className="btn btn-outline" onClick={() => acknowledgeAlert(alert._id)} disabled={busyId === alert._id} style={{ fontSize: '0.75rem', padding: '6px 14px' }}>
+                    <button className="btn btn-outline" onClick={() => acknowledgeAlert(alert._id)} disabled={user?.demo || busyId === alert._id} style={{ fontSize: '0.75rem', padding: '6px 14px' }}>
                       Acknowledge
                     </button>
                   )}
                   {alert._id && user?.role === 'admin' && alert.status !== 'RESOLVED' && (
-                    <button className="btn btn-primary" onClick={() => resolveAlert(alert._id)} disabled={busyId === alert._id} style={{ fontSize: '0.75rem', padding: '6px 14px' }}>
+                    <button className="btn btn-primary" onClick={() => resolveAlert(alert._id)} disabled={user?.demo || busyId === alert._id} style={{ fontSize: '0.75rem', padding: '6px 14px' }}>
                       Resolve
                     </button>
                   )}

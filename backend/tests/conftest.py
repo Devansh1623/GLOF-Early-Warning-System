@@ -54,6 +54,9 @@ def app(mock_db):
     _app.config["TESTING"] = True
     JWTManager(_app)
 
+    from core.middleware import register_demo_guard
+    register_demo_guard(_app)
+
     _app.register_blueprint(init_auth(mock_db),     url_prefix="/api/auth")
     _app.register_blueprint(init_lakes(mock_db),    url_prefix="/api/lakes")
     _app.register_blueprint(init_events(mock_db),   url_prefix="/api/events")
