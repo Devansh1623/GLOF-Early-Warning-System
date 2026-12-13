@@ -51,7 +51,7 @@ export default function PrivacyPage() {
         </Section>
 
         <Section title="8. Contact">
-          <p>For privacy related inquiries, contact the system administrator at admin@glof.in.</p>
+          <p>For privacy related inquiries, contact the system administrator.</p>
         </Section>
 
         <div style={{ marginTop: 20, fontSize: 12 }}>

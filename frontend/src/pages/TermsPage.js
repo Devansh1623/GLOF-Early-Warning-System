@@ -35,7 +35,7 @@ export default function TermsPage() {
         </Section>
 
         <Section title="7. Contact">
-          <p>Questions about these terms can be directed to admin@glof.in.</p>
+          <p>Questions about these terms can be directed to the system administrator.</p>
         </Section>
 
         <div style={{ marginTop: 20, fontSize: 12 }}>
