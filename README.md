@@ -1351,6 +1351,11 @@ This project is licensed under the **MIT License** — see the [LICENSE](LICENSE
   - GitHub: [@shshshagun](https://github.com/shshshagun)
   - Email: shagunsoni197@gmail.com
 
+- **Tanay Puranik** — *Full-Stack Developer*
+  - GitHub: [@tanaypuranik06-TI](https://github.com/tanaypuranik06-TI)
+  - Email: tanaypuranik06@gmail.com
+
+
 ---
 
 <p align="center">
